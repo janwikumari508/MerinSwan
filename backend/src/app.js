@@ -13,6 +13,12 @@ const LOCAL_DEV_ORIGINS = [
   "http://127.0.0.1:5173",
 ];
 
+const PRODUCTION_ORIGINS = [
+  "https://mirenswan.com",
+  "https://www.mirenswan.com",
+  "https://mirenswan.vercel.app",
+];
+
 function parseAllowedOrigins() {
   const raw = process.env.FRONTEND_URL || "http://localhost:3000";
   const configured = raw
@@ -23,7 +29,7 @@ function parseAllowedOrigins() {
   if (process.env.NODE_ENV !== "production") {
     return Array.from(new Set([...configured, ...LOCAL_DEV_ORIGINS]));
   }
-  return Array.from(new Set([...configured, "https://mirenswan.vercel.app"]));
+  return Array.from(new Set([...configured, ...PRODUCTION_ORIGINS]));
 }
 
 const app = express();
