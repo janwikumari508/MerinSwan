@@ -1556,6 +1556,9 @@
         }
         return "/api/inquiries";
       }
+      if (window.location.hostname.endsWith(".vercel.app")) {
+        return "/api/inquiries";
+      }
       const metaBase = document.querySelector('meta[name="mirenswan-api-base"]')?.getAttribute("content");
       if (typeof metaBase === "string" && metaBase.trim()) {
         const base = metaBase.trim().replace(/\/+$/, "");
