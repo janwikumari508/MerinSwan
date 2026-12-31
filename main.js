@@ -1676,7 +1676,8 @@
         celebrateForm();
         successPanel.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
         successTitle.focus({ preventScroll: true });
-      } catch {
+      } catch (err) {
+        console.error("Inquiry submission failed:", err);
         showFormError(
           "Unable to reach the inquiry server right now. Please check your connection and try again."
         );
