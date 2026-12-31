@@ -1,4 +1,4 @@
--- MirenSwan inquiries table for Supabase PostgreSQL
+-- MIRENSWAN inquiries table for Supabase PostgreSQL
 create table if not exists public.inquiries (
   id uuid primary key default gen_random_uuid(),
   name varchar(100) not null,

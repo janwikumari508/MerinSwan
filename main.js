@@ -1515,13 +1515,11 @@
     }
 
     function getInquiryEndpoint() {
-      const metaBase = document.querySelector('meta[name="mirenswan-api-base"]')?.getAttribute("content");
-      const configured =
+      const explicitOverride =
         (typeof window.MIRENSWAN_API_URL === "string" && window.MIRENSWAN_API_URL.trim()) ||
-        (typeof window.API_BASE === "string" && window.API_BASE.trim()) ||
-        (typeof metaBase === "string" && metaBase.trim());
-      if (configured) {
-        const base = configured.replace(/\/+$/, "");
+        (typeof window.API_BASE === "string" && window.API_BASE.trim());
+      if (explicitOverride) {
+        const base = explicitOverride.replace(/\/+$/, "");
         return base.endsWith("/api/inquiries") ? base : `${base}/api/inquiries`;
       }
       if (window.location.protocol === "file:") {
@@ -1531,6 +1529,12 @@
         if (window.location.port !== "5001") {
           return `${window.location.protocol}//${window.location.hostname}:5001/api/inquiries`;
         }
+        return "/api/inquiries";
+      }
+      const metaBase = document.querySelector('meta[name="mirenswan-api-base"]')?.getAttribute("content");
+      if (typeof metaBase === "string" && metaBase.trim()) {
+        const base = metaBase.trim().replace(/\/+$/, "");
+        return base.endsWith("/api/inquiries") ? base : `${base}/api/inquiries`;
       }
       return "/api/inquiries";
     }
@@ -1638,7 +1642,7 @@
           successText.textContent =
             "Your inquiry has been received and saved. We will review your note and reply with a clear next step.";
         }
-        successSummary.textContent = lines.join("\n");
+        if (successSummary) successSummary.textContent = lines.join("\n");
         if (copyStatus) copyStatus.textContent = "";
         if (copyBtn) copyBtn.textContent = "Copy inquiry";
 
@@ -1657,6 +1661,9 @@
     });
 
     editBtn?.addEventListener("click", () => {
+      form.reset();
+      Object.keys(fields).forEach((key) => setFieldError(key, ""));
+      showFormError("");
       successPanel.hidden = true;
       form.hidden = false;
       calmForm();

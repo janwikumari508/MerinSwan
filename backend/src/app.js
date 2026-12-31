@@ -17,13 +17,13 @@ function parseAllowedOrigins() {
   const raw = process.env.FRONTEND_URL || "http://localhost:3000";
   const configured = raw
     .split(",")
-    .map((item) => item.trim())
+    .map((item) => item.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
   if (process.env.NODE_ENV !== "production") {
     return Array.from(new Set([...configured, ...LOCAL_DEV_ORIGINS]));
   }
-  return configured;
+  return Array.from(new Set([...configured, "https://mirenswan.vercel.app"]));
 }
 
 const app = express();
@@ -60,7 +60,7 @@ app.use(
 app.use(express.json({ limit: "20kb" }));
 
 app.get("/api/health", (_req, res) => {
-  res.status(200).json({ status: "ok", service: "MirenSwan API" });
+  res.status(200).json({ status: "ok", service: "MIRENSWAN API" });
 });
 
 app.use("/api/inquiries", inquiryRoutes);

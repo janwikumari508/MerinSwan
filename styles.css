@@ -2388,7 +2388,7 @@ body.svc-page[data-shade="4"] { --svc-light: #c8daee; --svc-mid: #9ab8d8; --svc-
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.success-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.success-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
 .copy-status {
   margin-top: 14px;
