@@ -530,8 +530,8 @@
       const travel = clamp((window.innerHeight * 0.55 - rect.top) / span, 0, 1);
       if (swimmer) {
         const phase = travel * Math.PI * 2 * 3;
-        const waveY = -Math.sin(phase) * 9;
-        const waveTilt = -Math.cos(phase) * 8;
+        const waveY = -Math.sin(phase) * 5;
+        const waveTilt = -Math.cos(phase) * 6;
         swimmer.style.setProperty("--progress", travel.toFixed(4));
         swimmer.style.setProperty("--wave-y", waveY.toFixed(2) + "px");
         swimmer.style.setProperty("--wave-tilt", waveTilt.toFixed(2) + "deg");
@@ -552,8 +552,8 @@
     setProcActive(Math.round(travel * (processCards.length - 1)));
     if (swimmer) {
       const phase = travel * Math.PI * 2 * 4;
-      const waveY = -Math.sin(phase) * 16;
-      const waveTilt = -Math.cos(phase) * 11;
+      const waveY = -Math.sin(phase) * 8;
+      const waveTilt = -Math.cos(phase) * 8;
       swimmer.style.setProperty("--progress", travel.toFixed(4));
       swimmer.style.setProperty("--wave-y", waveY.toFixed(2) + "px");
       swimmer.style.setProperty("--wave-tilt", waveTilt.toFixed(2) + "deg");
@@ -882,12 +882,13 @@
   ];
   peekSwanExprs.forEach((src) => { const i = new Image(); i.src = src; });
   let activeServiceIndex = 0;
+  let serviceManualScrollY = null;
 
   function openService(index, opts = {}) {
     if (!sflowItems.length) return;
     const clamped = clamp(index, 0, sflowItems.length - 1);
     const changed = clamped !== activeServiceIndex;
-    if (!changed && opts.fromHover) return;
+    if (!changed && (opts.fromHover || opts.fromScroll)) return;
     activeServiceIndex = clamped;
 
     const activeItem = sflowItems[clamped];
@@ -947,12 +948,36 @@
 
   sflowItems.forEach((item, index) => {
     const trigger = $(".sflow-trigger", item);
-    if (trigger) trigger.addEventListener("click", () => openService(index));
+    if (trigger) {
+      trigger.addEventListener("click", () => {
+        serviceManualScrollY = window.scrollY;
+        openService(index);
+      });
+    }
     item.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch") return;
+      serviceManualScrollY = window.scrollY;
       openService(index, { fromHover: true });
     });
   });
+
+  function syncServicesOnScroll() {
+    if (!serviceFlow || !sflowItems.length || window.innerWidth < 960) return;
+    if (serviceManualScrollY !== null) {
+      if (Math.abs(window.scrollY - serviceManualScrollY) < 28) return;
+      serviceManualScrollY = null;
+    }
+    const rect = serviceFlow.getBoundingClientRect();
+    if (rect.top > window.innerHeight * 0.65 || rect.bottom < window.innerHeight * 0.2) return;
+    const startY = window.innerHeight * 0.45;
+    const endY = window.innerHeight * 0.72;
+    const span = Math.max(1, rect.height - (endY - startY));
+    const progress = clamp((startY - rect.top) / span, 0, 0.9999);
+    const idx = Math.floor(progress * sflowItems.length);
+    if (idx !== activeServiceIndex) {
+      openService(idx, { fromScroll: true });
+    }
+  }
 
   $$("[data-open-service]").forEach((link) => {
     link.addEventListener("click", () => {
@@ -1730,6 +1755,7 @@
       syncHeader();
       updateNavProgress();
       syncHero();
+      syncServicesOnScroll();
       updateProcess();
       updateStatement();
       syncFooter();
